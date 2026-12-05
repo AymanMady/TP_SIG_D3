@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bonus C : récit guidé au défilement</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+  .figure { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  .figure svg { max-height: 72vh; }
+  .etapes { grid-column: 1; grid-row: 1; padding: 30vh 0 40vh; }
+  .etape { min-height: 70vh; display: flex; align-items: center; }
+  .etape .carte-texte { background: #fff; border: 1px solid var(--gris-clair); border-radius: 6px; padding: 12px 16px; opacity: .45; transition: opacity .3s; }
+  .etape.active .carte-texte { opacity: 1; border-color: #3f6fa8; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .navigation { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: .9rem; }
+  .navigation button { font: inherit; padding: 4px 10px; border: 1px solid #b9bec8; border-radius: 4px; background: #fff; cursor: pointer; }
+  .navigation button:disabled { opacity: .4; cursor: default; }
+  .wilaya { transition: opacity .4s; }
+  .wilaya.attenue { opacity: .2; }
+  .cercle { stroke: #fff; stroke-width: 1; fill-opacity: .85; }
+  #titre-fig { font-weight: 700; margin: 0; }
+  @media (max-width: 760px) {
+    .scrolly { display: block; }
+    .figure { height: 58vh; background: var(--fond); z-index: 3; border-bottom: 1px solid var(--gris-clair); }
+    .figure svg { max-height: 44vh; }
+    .etapes { position: relative; z-index: 1; padding: 5vh 0 50vh; }
+    .etape { min-height: 60vh; }
+    .etape .carte-texte { opacity: .95; }
+  }
+</style>
+</head>
+<body>
+  <p><a href="../index.html">← Accueil</a></p>
+  <h1>Où sont les emplois ? Un récit en cinq étapes</h1>
+  <p class="sous-titre">Faites défiler la page, ou utilisez les boutons « précédent / suivant ». Recensement RGPH 2023, 14-64 ans.</p>
+  <p id="etat" role="status">Chargement…</p>
+  <div id="erreur" role="alert"></div>
+
+  <div class="scrolly">
+    <div class="figure">
+      <p id="titre-fig"></p>
+      <div id="carte"></div>
+      <div id="legende" class="legende"></div>
+      <div class="navigation">
+        <button type="button" id="precedent">← Précédent</button>
+        <span id="compteur"></span>
+        <button type="button" id="suivant">Suivant →</button>
+      </div>
+    </div>
+    <div class="etapes" id="etapes"></div>
+  </div>
+  <p id="source" class="source"></p>
+  <div id="infobulle" role="tooltip"></div>
+
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="bonus_C.js"></script>
+</body>
+</html>

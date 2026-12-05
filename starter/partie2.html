@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Partie 2 : Où sont les opportunités ? Récit interactif</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wilaya, .barre, .point { cursor: pointer; }
+  .wilaya.survol, .wilaya:focus { stroke: var(--encre); stroke-width: 2.2; outline: none; }
+  .wilaya.selA { stroke: var(--encre); stroke-width: 3; }
+  .wilaya.selB { stroke: var(--encre); stroke-width: 3; stroke-dasharray: 5 3; }
+  .attenue { opacity: .25; }
+  .cercle { stroke: #fff; stroke-width: 1; fill-opacity: .85; cursor: pointer; }
+  .cercle.selA, .cercle.survol { stroke: var(--encre); stroke-width: 2.5; }
+  .cercle.selB { stroke: var(--encre); stroke-width: 2.5; stroke-dasharray: 4 2; }
+  .barre text { font-size: 12px; }
+  .barre .valeur { fill: var(--gris); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  #carte .nom-wilaya { font-size: 15px; }
+  #carte .titre-carton { font-size: 15px; }
+  .barre.survol rect, .barre:focus rect { stroke: var(--encre); stroke-width: 1.5; }
+  .barre:focus { outline: none; }
+  .barre.selA text.nom, .barre.selB text.nom { font-weight: 700; }
+  .barre.selA rect { stroke: var(--encre); stroke-width: 2; }
+  .barre.selB rect { stroke: var(--encre); stroke-width: 2; stroke-dasharray: 4 2; }
+  .ligne-ref { stroke: var(--encre); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .ref-texte { font-size: 11px; fill: var(--encre); }
+  .axe text { font-size: 11px; fill: var(--gris); }
+  .axe path, .axe line { stroke: #c4c8d0; }
+  .point { stroke: #fff; stroke-width: 1; fill: #3f6fa8; fill-opacity: .75; }
+  .point.survol, .point.selA, .point.selB { stroke: var(--encre); stroke-width: 2.2; }
+  .point.brosse { fill: #b4530f; }
+  .etiq-point { font-size: 11px; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  #comparaison table { width: 100%; max-width: 760px; }
+  #comparaison td.ecart { color: var(--gris); }
+  @media (max-width: 500px) { #comparaison table { font-size: .78rem; } th, td { padding: 3px 5px; } }
+  .petits-multiples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 820px) { .petits-multiples { grid-template-columns: 1fr; } }
+  .pm text { font-size: 10.5px; }
+  .pm rect.barre-pm { fill: #7b8fb0; }
+  .pm rect.barre-pm.surligne { fill: var(--encre); }
+  .chiffres { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 8px 0 4px; }
+  .chiffres div { font-size: .85rem; color: var(--gris); }
+  .chiffres b { display: block; font-size: 1.5rem; color: var(--encre); }
+  #avertissement:empty { display: none; }
+</style>
+</head>
+<body>
+  <!-- 1. Question centrale -->
+  <h1>Les taux d'emploi les plus forts sont dans le nord minier, mais un emploi sur trois est à Nouakchott</h1>
+  <p class="sous-titre">Où a-t-on le plus de chances d'avoir un emploi en Mauritanie ? Recensement RGPH 2023, population de 14 à 64 ans, 15 wilayas.</p>
+  <p id="etat" role="status">Chargement…</p>
+  <div id="erreur" role="alert"></div>
+
+  <!-- 2. Contexte -->
+  <h2>Le contexte</h2>
+  <div class="chiffres" id="chiffres"></div>
+  <p class="note">Le chômage ci-dessus est celui <b>déclaré au recensement</b> (chômeurs ÷ actifs, 14-64 ans). Il n'est pas comparable
+    aux chiffres d'enquête selon les normes du BIT (14,04&#8239;% au 3<sup>e</sup> trimestre 2026, ANSADE) : autre méthode, autre date.</p>
+
+  <!-- 3. Première observation et 4. exploration -->
+  <h2>Première observation : la part des 14-64 ans en emploi</h2>
+  <p id="texte-observation"></p>
+
+  <div class="commandes" role="group" aria-label="Choix de l'indicateur">
+    <div class="groupe">Indicateur
+      <div class="bascule" id="b-indicateur">
+        <button type="button" data-v="occupation">Taux d'occupation</button>
+        <button type="button" data-v="chomage">Taux de chômage</button>
+      </div>
+    </div>
+    <div class="groupe">Mesure
+      <div class="bascule" id="b-mesure">
+        <button type="button" data-v="taux">Taux</button>
+        <button type="button" data-v="effectifs">Effectifs</button>
+      </div>
+    </div>
+    <div class="groupe">Milieu (chômage)
+      <div class="bascule" id="b-milieu">
+        <button type="button" data-v="ensemble">Ensemble</button>
+        <button type="button" data-v="urbain">Urbain</button>
+        <button type="button" data-v="rural">Rural</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="avertissement" class="encadre alerte" role="status"></div>
+
+  <div class="grille">
+    <section class="panneau" id="vue-carte">
+      <h3 id="titre-carte"></h3>
+      <p class="sous-titre" id="st-carte"></p>
+      <div id="carte"></div>
+      <div id="legende" class="legende"></div>
+    </section>
+    <section class="panneau" id="vue-barres">
+      <h3 id="titre-barres"></h3>
+      <p class="sous-titre" id="st-barres"></p>
+      <div id="barres"></div>
+    </section>
+  </div>
+
+  <h2>Comparer deux wilayas</h2>
+  <p class="note">Cliquez (ou touchez, ou touche Entrée) une wilaya sur la carte ou dans le classement, puis une deuxième.
+    Un troisième clic remplace la plus ancienne ; recliquer une wilaya la retire.</p>
+  <div id="comparaison"></div>
+
+  <!-- 5. Contre-exemple -->
+  <h2>Le contre-exemple : ma thèse résiste-t-elle ?</h2>
+  <p>Ma première idée était que Nouakchott offre plus d'emploi que le sud-est rural. Passez en <b>effectifs</b> :
+    Nouakchott concentre <b id="part-nk"></b> des emplois du pays. Repassez en <b>taux</b> : Nouakchott Nord et Sud sont
+    sous la moyenne nationale, derrière les deux Hodh, l'Assaba et le Guidimagha. Le nuage de points ci-dessous teste une autre idée :
+    les wilayas où il y a le plus de diplômés ont-elles plus d'emploi ?</p>
+  <div class="commandes">
+    <label class="groupe">Axe horizontal
+      <select id="choix-x">
+        <option value="universite">Part de niveau université (10 ans et +)</option>
+        <option value="aucun">Part sans aucun niveau d'études (10 ans et +)</option>
+        <option value="urbain">Part de la population urbaine</option>
+      </select>
+    </label>
+    <button type="button" id="effacer-brosse">Effacer la sélection rectangulaire</button>
+  </div>
+  <section class="panneau">
+    <h3 id="titre-nuage"></h3>
+    <p class="sous-titre" id="st-nuage"></p>
+    <div id="nuage"></div>
+    <p class="note">Tracez un rectangle dans le nuage pour surligner un groupe de wilayas sur la carte et dans le classement.
+      Taille du cercle = population de 14-64 ans. 15 points = 15 moyennes de wilaya, pas 15 personnes : une association ici ne
+      dit rien des individus (erreur écologique).</p>
+  </section>
+
+  <h2>Femmes et hommes : même pays, autres chiffres</h2>
+  <p class="sous-titre">Taux d'activité et de chômage par sexe, 14-64 ans, 2023. Mêmes échelles dans chaque ligne ; trait = valeur nationale du sexe.</p>
+  <div class="petits-multiples" id="petits-multiples"></div>
+
+  <!-- 6. Conclusion -->
+  <h2>Conclusion</h2>
+  <p id="conclusion"></p>
+  <p id="source" class="source"></p>
+  <div id="infobulle" role="tooltip"></div>
+
+  <script>
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (Live Server, ou <code>python -m http.server 8000</code> à la racine du TP), puis http://localhost:8000/starter/partie" + location.pathname.slice(-6, -5) + ".html. En double-cliquant, le navigateur bloque la lecture des données.";
+    }
+  </script>
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="partie2.js"></script>
+</body>
+</html>

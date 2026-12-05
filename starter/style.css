@@ -1,0 +1,64 @@
+/* Style commun à mes pages. Données en avant, limites et texte discrets. */
+:root { --encre: #1d2433; --gris: #5b6372; --gris-clair: #dfe2e7; --fond: #fbfaf7; --alerte: #9a3412; --alerte-fond: #fff4ed; }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0 auto; max-width: 1180px;
+       padding: 16px; color: var(--encre); background: var(--fond); }
+h1 { font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.2; margin: 8px 0 6px; }
+h2 { font-size: 1.2rem; margin: 28px 0 6px; }
+p { max-width: 75ch; margin: 6px 0 10px; }
+.sous-titre { color: var(--gris); margin-top: 0; }
+#etat { background: #eef6f0; border: 1px solid #24563a; color: #24563a; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+#erreur { display: none; background: var(--alerte-fond); border: 2px solid var(--alerte); padding: 12px; border-radius: 6px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: inherit; fill: var(--encre); }
+
+/* Carte */
+.wilaya { stroke: #fff; stroke-width: 0.8; }
+.carton .wilaya { stroke-width: 1.2; }
+.cadre-carton { fill: #fff; stroke: #9aa0ab; stroke-width: 1; }
+.titre-carton { font-size: 13px; fill: var(--gris) !important; }
+.repere-carton rect { fill: none; stroke: var(--encre); stroke-width: 1; }
+.repere-carton line { stroke: #9aa0ab; stroke-width: 0.8; }
+.nom-wilaya { font-size: 12px; fill: #2b3140; text-anchor: middle; pointer-events: none;
+              paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; }
+.annotation text { font-size: 13px; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.annotation text tspan.fort { font-weight: 700; }
+.annotation line, .annotation path { stroke: var(--encre); stroke-width: 0.8; fill: none; }
+
+/* Légende */
+.legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; margin: 6px 0; align-items: center; }
+.legende .titre-leg { flex-basis: 100%; color: var(--gris); }
+.legende .cle { display: inline-flex; align-items: center; gap: 5px; }
+.legende i { display: inline-block; width: 18px; height: 12px; border: 1px solid #c9ccd3; }
+.legende i.hachure { background: repeating-linear-gradient(45deg, #8a909c 0 2px, #fff 2px 5px); }
+.note { font-size: .85rem; color: var(--gris); }
+.source { font-size: .8rem; color: var(--gris); border-top: 1px solid var(--gris-clair); padding-top: 6px; margin-top: 14px; }
+
+/* Commandes */
+.commandes { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin: 10px 0;
+             padding: 8px 10px; background: #fff; border: 1px solid var(--gris-clair); border-radius: 6px; }
+.commandes .groupe { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--gris); }
+.commandes button, .commandes select { font: inherit; font-size: .9rem; padding: 4px 9px; border: 1px solid #b9bec8;
+             background: #fff; color: var(--encre); border-radius: 4px; cursor: pointer; }
+.commandes button[aria-pressed="true"] { background: var(--encre); color: #fff; border-color: var(--encre); }
+.commandes button:disabled { opacity: .45; cursor: not-allowed; }
+.bascule { display: inline-flex; }
+.bascule button { border-radius: 0; margin-left: -1px; }
+.bascule button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.bascule button:last-child { border-radius: 0 4px 4px 0; }
+
+/* Mise en page */
+.grille { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 820px) { .grille { grid-template-columns: 1fr; } }
+.panneau { background: #fff; border: 1px solid var(--gris-clair); border-radius: 6px; padding: 10px 12px; min-width: 0; }
+.panneau h3 { margin: 0 0 2px; font-size: 1rem; }
+.panneau .sous-titre { font-size: .85rem; margin-bottom: 4px; }
+.encadre { background: #f1f4f9; border-left: 4px solid #3f6fa8; padding: 8px 12px; margin: 12px 0; border-radius: 4px; max-width: 85ch; }
+.encadre.alerte { background: var(--alerte-fond); border-left-color: var(--alerte); }
+table { border-collapse: collapse; font-size: .9rem; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--gris-clair); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+
+/* Infobulle */
+#infobulle { position: absolute; pointer-events: none; opacity: 0; background: #fff; border: 1px solid #9aa0ab;
+             padding: 6px 9px; border-radius: 4px; font-size: 14px; max-width: 280px; box-shadow: 0 2px 6px rgba(0,0,0,.12); z-index: 10; }

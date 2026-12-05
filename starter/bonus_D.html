@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bonus D : qualité des données</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { max-width: 1000px; }
+  .pt-dans { fill: #3f6fa8; fill-opacity: .7; }
+  .pt-hors { fill: #c2410c; stroke: #fff; stroke-width: .8; }
+  .faux { color: var(--alerte); font-weight: 600; }
+  .ok { color: #24563a; }
+  .tableau { overflow-x: auto; }
+</style>
+</head>
+<body>
+  <p><a href="../index.html">← Accueil</a></p>
+  <h1>Bonus D : trouver et documenter les problèmes des sources, sans les corriger en silence</h1>
+  <p id="etat" role="status">Chargement…</p>
+  <div id="erreur" role="alert"></div>
+
+  <h2>Palier 1 : les établissements OSM hors de toute wilaya</h2>
+  <p class="sous-titre">656 points de l'export HOT (OpenStreetMap, novembre 2026) ; en orange, ceux qui ne tombent dans aucun polygone
+    (d3.geoContains sur les limites simplifiées).</p>
+  <div id="carte-points"></div>
+  <div id="texte-points"></div>
+
+  <h2>Palier 2 : joindre la population 2022 par le P-code ou par le nom</h2>
+  <p class="sous-titre">data/bonus/population_2022_codps.csv (HDX COD-PS, projection 2022) joint aux 15 polygones (COD-AB v03).</p>
+  <div id="texte-codps"></div>
+  <div class="tableau" id="table-codps"></div>
+  <h3>Population 2022 (projection) et 2023 (recensement)</h3>
+  <div class="tableau" id="table-pop"></div>
+  <p id="regle" class="encadre"></p>
+
+  <h2>Palier 3 : cartographier l'EDS sans inventer de valeur</h2>
+  <p class="sous-titre">Femmes de 15 à 49 ans ayant utilisé internet au cours des 12 derniers mois (%), EDS 2019-2021 (enquête, estimation).
+    14 régions d'enquête : Tiris Zemmour et Inchiri forment <b>une seule région</b>, dessinée ici comme une seule forme.</p>
+  <div id="carte-eds"></div>
+  <div id="legende-eds" class="legende"></div>
+  <div class="tableau" id="table-eds"></div>
+
+  <p id="source" class="source"></p>
+
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="bonus_D.js"></script>
+</body>
+</html>

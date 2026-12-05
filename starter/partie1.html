@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Partie 1 : Où a-t-on le plus souvent un emploi en Mauritanie ?</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { max-width: 980px; }
+</style>
+</head>
+<body>
+  <h1>En 2023, on a plus souvent un emploi dans le nord minier qu'à Nouakchott</h1>
+  <p class="sous-titre" id="sous-titre">Taux d'occupation : part des personnes de 14 à 64 ans qui déclarent avoir un emploi
+    (occupés ÷ population de 14-64 ans), en %, par wilaya. Recensement RGPH 2023. Valeur nationale : <b>36,2&#8239;%</b>.</p>
+  <p id="etat" role="status">Chargement du kit…</p>
+  <div id="erreur" role="alert"></div>
+
+  <div class="commandes" role="group" aria-label="Méthode de classification">
+    <div class="groupe">Classification (5 classes)
+      <div class="bascule" id="methodes">
+        <button type="button" data-methode="jenks">Jenks</button>
+        <button type="button" data-methode="quantiles">Quantiles</button>
+        <button type="button" data-methode="egaux">Intervalles égaux</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="carte"></div>
+  <div id="legende" class="legende"></div>
+  <p id="note-seuils" class="note"></p>
+  <p id="source" class="source"></p>
+
+  <script>
+    // Ouverte par un double-clic (file://), la page ne peut pas lire data/ : on le dit tout de suite.
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (Live Server, ou <code>python -m http.server 8000</code> à la racine du TP), puis http://localhost:8000/starter/partie" + location.pathname.slice(-6, -5) + ".html. En double-cliquant, le navigateur bloque la lecture des données.";
+    }
+  </script>
+  <!-- Bibliothèques fournies (copies locales : le TP marche sans internet). -->
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <!-- Mon code. type="module" permet d'écrire await au premier niveau. -->
+  <script type="module" src="partie1.js"></script>
+</body>
+</html>

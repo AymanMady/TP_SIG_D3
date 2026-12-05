@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bonus A : cartographie avancée</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { max-width: 980px; }
+  .cercle { stroke: #fff; stroke-width: 1; fill-opacity: .85; }
+  .dorling circle { stroke: #fff; stroke-width: 1.2; }
+  .dorling text { font-size: 11px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 2.5px; }
+  .leg-bi text { font-size: 11px; }
+  .duo { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 700px) { .duo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <p><a href="../index.html">← Accueil</a></p>
+  <h1>Bonus A : montrer un taux et un nombre de personnes sans tromper sur les surfaces</h1>
+  <p id="etat" role="status">Chargement…</p>
+  <div id="erreur" role="alert"></div>
+
+  <h2>Palier 1 : un emploi sur trois est à Nouakchott</h2>
+  <p class="sous-titre">Nombre de personnes de 14 à 64 ans en emploi, par wilaya, RGPH 2023. Aire du cercle proportionnelle au nombre (d3.scaleSqrt).</p>
+  <div id="carte-cercles"></div>
+  <p class="note">La légende utilise la même échelle que la carte : comparez un cercle aux cercles de référence pour estimer l'effectif.
+    Les cercles de Nouakchott sont dessinés dans le carton (même échelle de taille).</p>
+
+  <h2>Palier 2 : chômage et activité, deux mesures sur une carte</h2>
+  <p class="sous-titre">Carte bivariée 3 × 3 : taux de chômage déclaré et taux d'activité, 14-64 ans, RGPH 2023. Seuils fixés dans les
+    « trous » de la distribution : activité &lt; 50 %, 50 à 60 %, ≥ 60 % ; chômage &lt; 21 %, 21 à 30 %, ≥ 30 %.</p>
+  <div class="duo">
+    <div id="carte-bivariee"></div>
+    <div id="legende-bivariee"></div>
+  </div>
+  <p id="texte-bivariee"></p>
+
+  <h2>Palier 3 : cartogramme de Dorling</h2>
+  <p class="sous-titre">Un cercle par wilaya ; aire proportionnelle à la population de 14-64 ans ; couleur = taux d'occupation
+    (mêmes classes de Jenks que ma carte de la partie 1). Les cercles sont écartés avec d3.forceSimulation et d3.forceCollide.</p>
+  <div id="dorling"></div>
+  <div id="legende-dorling" class="legende"></div>
+  <p id="texte-dorling"></p>
+
+  <p id="source" class="source"></p>
+
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="bonus_A.js"></script>
+</body>
+</html>
